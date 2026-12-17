@@ -7,14 +7,17 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { test } from "node:test";
 
 const run = promisify(execFile);
 const cliRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repositoryRoot = path.dirname(path.dirname(cliRoot));
-const script = path.join(repositoryRoot, "scripts", "version-check.mjs");
+// The child imports the script, so the path must be a file: URL: Windows
+// rejects a bare absolute path such as `D:\...` with
+// ERR_UNSUPPORTED_ESM_URL_SCHEME.
+const script = pathToFileURL(path.join(repositoryRoot, "scripts", "version-check.mjs")).href;
 
 /** Run the checker with `fetch` replaced by `respond`; retries do not sleep. */
 async function check(respond) {
