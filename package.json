@@ -1,0 +1,28 @@
+{
+  "name": "kryptondb-js",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Node.js SDK and CLI installer for KryptonDB, a local document database for tests and coding agents",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nhrbuilds/kryptondb-js.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:integration": "npm run test:integration --workspace @nhrbuilds/kryptondb",
+    "pack": "npm pack --workspace @nhrbuilds/kryptondb && npm pack --workspace @nhrbuilds/kryptondb-cli",
+    "version:check": "node scripts/version-check.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
+  }
+}

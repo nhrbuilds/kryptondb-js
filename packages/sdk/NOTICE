@@ -1,0 +1,52 @@
+KryptonDB for Node.js -- third-party notices
+=============================================
+
+This file records the third-party work the KryptonDB Node.js packages build
+on. The packages themselves are licensed under the Apache License, Version
+2.0; see LICENSE.
+
+
+Trademarks
+----------
+
+KryptonDB is an independent project and is not affiliated with, endorsed
+by, or sponsored by MongoDB, Inc. MongoDB is a registered trademark of
+MongoDB, Inc. Other product names, logotypes and marks named in this
+repository are the property of their respective owners, and any reference to
+them is for identification purposes only (nominative fair use): it is not a
+statement of affiliation, compatibility, or endorsement by their owners.
+
+
+Runtime dependencies
+--------------------
+
+`@nhrbuilds/kryptondb` has one runtime dependency, `bson`, the BSON
+implementation published by MongoDB, Inc. and licensed under the Apache
+License, Version 2.0. It is used only to encode and decode BSON documents;
+the wire framing, connection handling, and command surface in this
+repository are original code.
+
+`@nhrbuilds/kryptondb-cli` has no runtime dependencies. It downloads a
+KryptonDB release binary from the `nhrbuilds/kryptondb` GitHub repository
+and verifies its published SHA-256 checksum before installing it. The
+release archive carries the licence and notice file of every Rust crate the
+binary links; the installer places those files beside the binary.
+
+
+Non-affiliation
+---------------
+
+KryptonDB implements a subset of MongoDB's document-database behaviour,
+measured from a running server; that work is not a statement of
+compatibility with MongoDB's products, of MongoDB's licence, or of any claim
+MongoDB makes. See Trademarks, above.
+
+
+What this notice does not say
+-----------------------------
+
+This notice records third-party attribution. It is not a legal opinion, and
+it does not say that any particular third party has or has not asserted a
+claim, or that any use of the material described here is or is not
+authorised. Questions about those are for a qualified adviser in the
+relevant jurisdiction.

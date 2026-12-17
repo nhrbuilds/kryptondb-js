@@ -1,0 +1,63 @@
+{
+  "name": "@nhrbuilds/kryptondb",
+  "version": "1.2.0",
+  "description": "Node.js SDK for KryptonDB, a local document database for tests and coding agents",
+  "license": "Apache-2.0",
+  "author": "Nowshad Hossain <nowshad@nhrdev.com>",
+  "homepage": "https://github.com/nhrbuilds/kryptondb-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nhrbuilds/kryptondb-js.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/nhrbuilds/kryptondb-js/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "keywords": [
+    "kryptondb",
+    "document-database",
+    "wire-protocol",
+    "ephemeral",
+    "testing",
+    "agent",
+    "database"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build",
+    "pretest": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "node ../../scripts/run-tests.mjs .tmp-test/test/unit",
+    "test:integration": "node ../../scripts/run-tests.mjs .tmp-test/test/integration",
+    "pretest:integration": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "bson": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
