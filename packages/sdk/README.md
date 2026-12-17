@@ -9,6 +9,8 @@ its own disposable branch of a template database.
 npm i @nhrbuilds/kryptondb
 ```
 
+Requires Node.js 20.19 or later.
+
 ```ts
 import { KryptonClient } from "@nhrbuilds/kryptondb";
 
@@ -35,9 +37,10 @@ await client.close();
 - `Cursor` — `next()`, `toArray()`, `close()` (sends `killCursors`), and
   `for await`.
 - `client.admin` — `listDatabases`, `dropDatabase`, `forkDatabase`,
-  `listForks`, `runtimeStatus`, `sealDatabase`.
+  `dropFork`, `listForks`, `runtimeStatus`, `sealDatabase`.
 - `KryptonError` carries the server's `code` and `codeName`;
-  `KryptonConnectionError` covers a socket that could not be opened or died.
+  `KryptonConnectionError` covers a socket that could not be opened, died, or
+  timed out.
 
 Every collection method and every cursor method accepts `signal`
 (`AbortSignal`) and `timeoutMS` alongside its own options, so a slow query or
@@ -70,8 +73,8 @@ KryptonDB has no TLS and no authentication, so options that would promise
 either -- `tls`, `ssl`, `tlsCAFile`, `tlsCertificateKeyFile`,
 `tlsAllowInvalidCertificates`, `tlsInsecure`, `authSource`, `authMechanism` --
 and topology options for clusters -- `replicaSet`, `directConnection`,
-`loadBalanced` -- are refused with an `InvalidUriError`, as are credentials in
-the userinfo. Anything else in the query string is ignored.
+`loadBalanced` -- are refused with a `TypeError` named `InvalidUriError`, as
+are credentials in the userinfo. Anything else in the query string is ignored.
 
 Apache-2.0. Not affiliated with MongoDB, Inc.; see the
 [repository](https://github.com/nhrbuilds/kryptondb-js) for the full notice.

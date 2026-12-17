@@ -1,4 +1,17 @@
-# KryptonDB for Node.js
+<div align="center">
+
+<h1><img src="assets/banner.png" alt="KryptonDB: local, disposable document databases for MongoDB workflows" width="100%" /></h1>
+
+![CI](https://github.com/nhrbuilds/kryptondb-js/actions/workflows/ci.yml/badge.svg)
+![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
+
+**Give every test, CI job, and AI coding agent its own temporary database.**
+
+[Install the server](#install-the-server) · [Use the SDK](#use-the-sdk) · [Connection options](#local-sockets-and-options) · [Development](#development)
+
+<p><sub>Open source · v1.2.0 · For disposable development data</sub></p>
+
+</div>
 
 Node.js packages for [KryptonDB](https://github.com/nhrbuilds/kryptondb), a
 local document database for tests and coding agents. KryptonDB speaks the
@@ -32,20 +45,21 @@ The installer downloads `kryptondb-<version>-<platform>-<arch>` from the
 published SHA-256 checksum, and only then places it in `~/.local/bin`
 (`%LOCALAPPDATA%\kryptondb\bin` on Windows).
 
-These are **installer** settings, not flags of the `kryptondb` command, which
-forwards everything it is given to the server binary:
+These are **installer and wrapper** settings, not flags of the `kryptondb`
+command, which forwards everything else it is given to the server binary:
 
 ```bash
-node install.mjs --dir /opt/kryptondb/bin      # choose the directory
-node install.mjs --version v1.2.0               # install a specific release
-INSTALL_BIN=/opt/kryptondb/bin npx @nhrbuilds/kryptondb-cli --version
-KRYPTONDB_SKIP_DOWNLOAD=1 node install.mjs      # offline: leave an install alone
+node packages/cli/install.mjs --dir /opt/kryptondb/bin   # choose the directory
+node packages/cli/install.mjs --version v1.2.0           # install a specific release
+INSTALL_BIN=/opt/kryptondb/bin node packages/cli/install.mjs   # same as --dir
+KRYPTONDB_SKIP_DOWNLOAD=1 node packages/cli/install.mjs  # offline: leave an install alone
 KRYPTONDB_BIN=/opt/kryptondb/bin/kryptondb kryptondb run   # run one binary
 ```
 
-If the command is run before the postinstall step has installed a binary (npm
-blocks install scripts by default in some configurations), it installs one on
-first use.
+If the command is run before the postinstall step has installed a binary (for
+example with `--ignore-scripts`), it installs one on first use. With
+`KRYPTONDB_SKIP_DOWNLOAD` set it reports the missing binary instead of
+downloading one.
 
 Supported platforms: Linux and macOS on x64 and arm64, Windows on x64 and
 arm64. The SDK requires Node.js 20.19 or later; the CLI installer runs on
@@ -122,7 +136,7 @@ npm run typecheck
 npm test                      # unit tests, no server needed
 npm run test:integration      # needs a KryptonDB binary (see below)
 npm run pack                  # build both tarballs
-npm run version:check         # packages vs. the newest server release
+npm run version:check         # packages agree and match a server release tag
 npm run release:dry           # rehearse both publishes without uploading
 npm run release               # publish the CLI, then the SDK (see docs/publishing.md)
 npm run release:cli           # publish only the CLI installer
