@@ -48,6 +48,8 @@ node install.mjs [--version <tag>] [--dir <path>] [--help]
 - `KRYPTONDB_SKIP_DOWNLOAD=1` — skip the download and leave an existing
   install alone (use this in offline CI).
 - `KRYPTONDB_BIN=<path>` — run that binary instead of the installed one.
+- `GITHUB_TOKEN` (or `GH_TOKEN`) — optional; used only for the `latest`
+  release lookup, to avoid GitHub API rate limits.
 - `kryptondb --wrapper-version` (or `--cli-version`) — print this package's
   version; any other argument, including `--version`, goes to the server
   binary.

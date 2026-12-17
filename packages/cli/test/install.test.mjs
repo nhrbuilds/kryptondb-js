@@ -60,8 +60,10 @@ async function buildFixture(directory, { format }) {
 /** A fetch stand-in that answers from a URL table. */
 function mockFetch(table) {
   const calls = [];
-  const impl = async (url) => {
+  const requests = [];
+  const impl = async (url, init = {}) => {
     calls.push(url);
+    requests.push({ url, headers: init.headers ?? {} });
     const entry = table[url];
     if (entry === undefined) {
       return {
@@ -83,6 +85,7 @@ function mockFetch(table) {
     };
   };
   impl.calls = calls;
+  impl.requests = requests;
   return impl;
 }
 
@@ -318,6 +321,85 @@ test("a version of latest resolves through the GitHub API", async () => {
   });
   assert.equal(result.version, "v1.2.0");
   assert.equal(existsSync(result.binaryPath), true);
+});
+
+const latestApi = "https://api.github.com/repos/nhrbuilds/kryptondb/releases/latest";
+
+async function withEnv(vars, fn) {
+  const saved = new Map();
+  for (const [key, value] of Object.entries(vars)) {
+    saved.set(key, process.env[key]);
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  try {
+    return await fn();
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
+/** Install `latest` against a mocked API and release, and return the fetch stub. */
+async function installLatest() {
+  const directory = await workspace();
+  const archive = await buildFixture(directory, { format: "tar.gz" });
+  const bytes = new Uint8Array(await readFile(archive));
+  const target = resolveTarget("linux", "x64");
+  const { table } = releaseTable("v1.2.0", target, bytes);
+  table[latestApi] = { bytes: new Uint8Array(), json: { tag_name: "v1.2.0" } };
+  const fetchImpl = mockFetch(table);
+  await install({
+    version: "latest",
+    dir: path.join(directory, "bin"),
+    platform: "linux",
+    arch: "x64",
+    fetch: fetchImpl,
+    env: {},
+  });
+  return fetchImpl;
+}
+
+function authorization(request) {
+  return request.headers.Authorization;
+}
+
+test("the latest release lookup sends GITHUB_TOKEN when it is set", async () => {
+  const fetchImpl = await withEnv(
+    { GITHUB_TOKEN: "test-token", GH_TOKEN: undefined },
+    installLatest,
+  );
+  const lookup = fetchImpl.requests.find((request) => request.url === latestApi);
+  assert.equal(authorization(lookup), "Bearer test-token");
+  assert.equal(
+    fetchImpl.requests
+      .filter((request) => request.url !== latestApi)
+      .every((request) => authorization(request) === undefined),
+    true,
+    "the token must not travel with the downloads",
+  );
+});
+
+test("the latest release lookup falls back to GH_TOKEN", async () => {
+  const fetchImpl = await withEnv(
+    { GITHUB_TOKEN: undefined, GH_TOKEN: "gh-token" },
+    installLatest,
+  );
+  const lookup = fetchImpl.requests.find((request) => request.url === latestApi);
+  assert.equal(authorization(lookup), "Bearer gh-token");
+});
+
+test("the latest release lookup sends no token when none is set", async () => {
+  const fetchImpl = await withEnv(
+    { GITHUB_TOKEN: undefined, GH_TOKEN: undefined },
+    installLatest,
+  );
+  assert.equal(
+    fetchImpl.requests.every((request) => authorization(request) === undefined),
+    true,
+  );
 });
 
 test("the default version is this package's own version", async () => {

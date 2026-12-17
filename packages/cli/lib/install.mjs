@@ -166,8 +166,11 @@ async function fetchRelease(fetchImpl, version, target) {
 }
 
 async function latestReleaseTag(fetchImpl) {
+  const headers = { Accept: "application/vnd.github+json" };
+  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
+  if (token !== undefined && token.length > 0) headers.Authorization = `Bearer ${token}`;
   const response = await fetchImpl(`https://api.github.com/repos/${REPOSITORY}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json" },
+    headers,
   });
   if (!response.ok) {
     throw new InstallError(`GitHub API answered ${response.status} while resolving the latest release`);

@@ -70,6 +70,7 @@ jobs:
         run: node packages/cli/install.mjs --version latest --dir "$RUNNER_TEMP/kryptondb"
         env:
           KRYPTONDB_SKIP_DOWNLOAD: ""
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Show the installed server version
         run: '"$RUNNER_TEMP/kryptondb/kryptondb" --version'
       - name: Run the SDK integration tests against the live server

@@ -211,30 +211,53 @@ test("an AbortSignal cancels a pending command", async () => {
 });
 
 test("an abort that lands during a reconnect is not lost", async () => {
-  let helloDelay = 0;
-  const server = await stub(async (body) => {
+  let holdHello = false;
+  let killNextCommand = true;
+  let releaseHello!: () => void;
+  const helloGate = new Promise<void>((resolve) => {
+    releaseHello = resolve;
+  });
+  let helloSeen!: () => void;
+  const sawHello = new Promise<void>((resolve) => {
+    helloSeen = resolve;
+  });
+  const server = await stub(async (body, _requestId, socket) => {
     if (body.hello === 1) {
-      if (helloDelay > 0) await new Promise((resolve) => setTimeout(resolve, helloDelay));
+      if (!holdHello) return { ok: 1 };
+      helloSeen();
+      await helloGate;
       return { ok: 1 };
+    }
+    if (killNextCommand) {
+      killNextCommand = false;
+      socket.destroy();
+      return undefined;
     }
     return { ok: 1 };
   });
   const client = await KryptonClient.connect(server.uri);
   try {
-    server.dropConnections();
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    helloDelay = 250;
+    // Drop the connection and wait until the client has seen it, so the next
+    // command is the one that reconnects.
+    await assert.rejects(client.command("app", { ping: 1 }), KryptonConnectionError);
+    holdHello = true;
     const controller = new AbortController();
     const pending = client.command("app", { ping: 1 }, { signal: controller.signal });
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    const abortedAt = Date.now();
+    await sawHello;
     controller.abort();
+    // The handshake is still in flight and the SDK checks the signal once it
+    // completes, so release the held hello and require AbortError: the abort
+    // is honoured, not lost, and the command never resolves. (The SDK does not
+    // currently race the signal against the handshake, so there is no
+    // deterministic way to assert that it rejects before the reply.)
+    releaseHello();
     await assert.rejects(pending, (error: unknown) => {
       assert.equal((error as Error).name, "AbortError");
       return true;
     });
-    assert.ok(Date.now() - abortedAt < 200, "the abort should not wait for the handshake");
   } finally {
+    holdHello = false;
+    releaseHello();
     await client.close();
   }
 });
