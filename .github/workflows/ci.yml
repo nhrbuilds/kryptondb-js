@@ -38,8 +38,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Check the package and server versions agree
+
+  version:
+    name: version (release-tag guard)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Fails closed: the script retries a rate limit or an outage and then
+      # fails, because "the tag could not be checked" is not "the tag is fine".
+      - name: Check the packages match a KryptonDB release
         run: npm run version:check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   integration:
     name: integration (ubuntu-latest, node 24)

@@ -24,7 +24,11 @@ download that 404s. `npm run version:check` enforces that:
 - it fails when `nhrbuilds/kryptondb` has no release tag for the package
   version;
 - it warns, and still succeeds, when the newest release is merely newer than
-  the packages, so CI stays green between a server release and the npm bump.
+  the packages, so CI stays green between a server release and the npm bump;
+- it fails closed when the GitHub API cannot be consulted at all (a rate
+  limit or an outage): it retries with backoff and then fails, because "the
+  tag could not be checked" is not "the tag is fine". Set `GITHUB_TOKEN` to
+  raise the rate limit; the `version (release-tag guard)` CI job passes one.
 
 ## Before publishing
 
@@ -139,9 +143,12 @@ cannot, so bump rather than republish.
 `.github/workflows/ci.yml` runs, on every push to `main` and every pull
 request:
 
-- `test` — `npm ci`, `npm run typecheck`, `npm test`, and `npm run
-  version:check`, on Ubuntu, macOS, and Windows across Node 20 (pinned to the
-  20.19 line, the first with `require(esm)`), 22, and 24.
+- `test` — `npm ci`, `npm run typecheck`, `npm test`, on Ubuntu, macOS, and
+  Windows across Node 20 (pinned to the 20.19 line, the first with
+  `require(esm)`), 22, and 24.
+- `version` — the release-tag guard alone, on Ubuntu with a `GITHUB_TOKEN`, so
+  it makes one authenticated call instead of nine unauthenticated ones and
+  fails closed if the API is unavailable.
 - `integration` — downloads the newest release binary with the CLI package's
   own installer and runs the SDK integration tests against it (Ubuntu).
 - `pack` — `npm pack`, an assertion that both tarballs carry `LICENSE` and
