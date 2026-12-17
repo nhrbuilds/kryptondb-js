@@ -19,6 +19,10 @@
     "test": "npm run test --workspaces --if-present",
     "test:integration": "npm run test:integration --workspace @nhrbuilds/kryptondb",
     "pack": "npm pack --workspace @nhrbuilds/kryptondb && npm pack --workspace @nhrbuilds/kryptondb-cli",
+    "release:cli": "npm publish --workspace @nhrbuilds/kryptondb-cli --access public",
+    "release:sdk": "npm publish --workspace @nhrbuilds/kryptondb --access public",
+    "release": "npm run release:cli && npm run release:sdk",
+    "release:dry": "npm run release:cli -- --dry-run && npm run release:sdk -- --dry-run",
     "version:check": "node scripts/version-check.mjs"
   },
   "devDependencies": {

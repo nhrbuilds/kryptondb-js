@@ -76,19 +76,37 @@ against the new server tag.
 
 ## Publish
 
+Run everything from the repository root, after `npm ci`: the release scripts
+publish both workspaces through the root toolchain, and the SDK's `prepack`
+needs `typescript` and `@types/node` from the root `node_modules` to build the
+`dist/` that is not committed — without the install, the publish fails while
+compiling.
+
 ```bash
+npm ci                          # once per checkout; the release scripts need it
 npm login                       # an account with write access to @nhrbuilds
 npm config get registry         # https://registry.npmjs.org/
 
-cd packages/cli
-npm publish --access public
-cd ../sdk
-npm publish --access public
+npm run release:dry             # packs and dry-runs both, publishes nothing
+npm run release                 # publishes the CLI, then the SDK
 ```
+
+`release:dry` is exactly `release` with `--dry-run` on both publishes, so the
+whole path can be rehearsed. `release` runs `release:cli` and then
+`release:sdk` and stops on the first failure, so a failed CLI publish never
+leaves a half-released pair.
 
 The CLI goes first: a user who upgrades the SDK and then the CLI would
 otherwise run a new SDK against the previous server, which is supported but
 not what the release notes describe.
+
+To publish a single package alone, run npm inside it, each from the
+repository root:
+
+```bash
+cd packages/cli && npm publish --access public
+cd packages/sdk && npm publish --access public
+```
 
 `--access public` is required because both packages are scoped.
 

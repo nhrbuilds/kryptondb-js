@@ -123,7 +123,14 @@ npm test                      # unit tests, no server needed
 npm run test:integration      # needs a KryptonDB binary (see below)
 npm run pack                  # build both tarballs
 npm run version:check         # packages vs. the newest server release
+npm run release:dry           # rehearse both publishes without uploading
+npm run release               # publish the CLI, then the SDK (see docs/publishing.md)
+npm run release:cli           # publish only the CLI installer
+npm run release:sdk           # publish only the SDK
 ```
+
+The release scripts publish both workspaces from the repository root, so run
+`npm ci` first.
 
 The integration tests start a real server on a free port. Point them at a
 binary with `KRYPTONDB_BIN`, or install one with the CLI package:
