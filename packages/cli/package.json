@@ -1,0 +1,47 @@
+{
+  "name": "@nhrbuilds/kryptondb-cli",
+  "version": "1.2.0",
+  "description": "Install and run KryptonDB, a local document database for tests and coding agents",
+  "license": "Apache-2.0",
+  "author": "Nowshad Hossain <nowshad@nhrdev.com>",
+  "homepage": "https://github.com/nhrbuilds/kryptondb-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nhrbuilds/kryptondb-js.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/nhrbuilds/kryptondb-js/issues"
+  },
+  "type": "module",
+  "bin": {
+    "kryptondb": "scripts/kryptondb.js"
+  },
+  "files": [
+    "install.mjs",
+    "lib",
+    "scripts/kryptondb.js",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "kryptondb",
+    "document-database",
+    "database",
+    "testing",
+    "ephemeral",
+    "agent",
+    "installer"
+  ],
+  "scripts": {
+    "postinstall": "node install.mjs",
+    "typecheck": "node scripts/check-syntax.mjs",
+    "test": "node ../../scripts/run-tests.mjs test"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
