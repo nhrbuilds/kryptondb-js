@@ -4,6 +4,38 @@ All notable changes to the KryptonDB Node.js packages are recorded here.
 The packages track the KryptonDB server release they are published with, so a
 `1.2.x` package version installs the `1.2.x` server release.
 
+## Unreleased
+
+### Documentation
+
+- Banner and badges (CI, npm, Apache-2.0) on the root README and both package
+  READMEs, with the banner committed as `assets/banner.png` and referenced by
+  absolute URL where npm renders the page.
+- Audited all three READMEs against the sources: corrected the
+  installer/wrapper examples, and documented connection strings, Windows
+  notes, troubleshooting, offline CI, the binary search order, and the rest of
+  the SDK surface.
+- Added `CONTRIBUTING.md`.
+
+### `@nhrbuilds/kryptondb` (SDK)
+
+- `InvalidUriError` is exported from the package index.
+- The reconnect abort test is deterministic: it holds the handshake, aborts
+  while it is in flight, and requires `AbortError` without a wall-clock bound.
+  An abort during a handshake takes effect once the handshake completes.
+
+### `@nhrbuilds/kryptondb-cli` (installer)
+
+- The `latest` release lookup sends `GITHUB_TOKEN` (or `GH_TOKEN`) when one is
+  set, to avoid GitHub API rate limits. Asset downloads never carry it.
+
+### CI
+
+- The `pack` job no longer runs `npm publish --dry-run`, which fails once the
+  version is published; the tarball build and `check-tarballs.mjs` remain the
+  packaging gate.
+- The `integration` job passes `GITHUB_TOKEN` to the server install step.
+
 ## 1.2.0
 
 First publish of `@nhrbuilds/kryptondb` and `@nhrbuilds/kryptondb-cli`.

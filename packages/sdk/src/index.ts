@@ -32,6 +32,7 @@ export {
   isDuplicateKeyError,
 } from "./errors.js";
 export {
+  InvalidUriError,
   parseUri,
   validateCollectionName,
   validateDatabaseName,

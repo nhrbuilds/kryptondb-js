@@ -138,3 +138,8 @@ test("the kryptondb scheme is an alias for mongodb", () => {
     { kind: "tcp", host: "127.0.0.1", port: 27017 },
   ]);
 });
+
+test("InvalidUriError is exported from the package index", async () => {
+  const index = await import("../../src/index.js");
+  assert.equal(index.InvalidUriError, InvalidUriError);
+});
