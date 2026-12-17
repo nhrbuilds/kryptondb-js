@@ -98,12 +98,8 @@ jobs:
           npm pack --workspace @nhrbuilds/kryptondb-cli
       - name: Assert what the tarballs contain
         run: node scripts/check-tarballs.mjs
-      - name: Publish the SDK as a dry run
-        working-directory: packages/sdk
-        run: npm publish --dry-run --access public
-      - name: Publish the CLI as a dry run
-        working-directory: packages/cli
-        run: npm publish --dry-run --access public
+      # An npm publish dry-run fails once the version is published, so the
+      # tarball build and the checker above are the packaging gate.
       - uses: actions/upload-artifact@v4
         with:
           name: npm-tarballs-${{ matrix.os }}

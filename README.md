@@ -3,6 +3,8 @@
 <h1><img src="assets/banner.png" alt="KryptonDB: local, disposable document databases for MongoDB workflows" width="100%" /></h1>
 
 ![CI](https://github.com/nhrbuilds/kryptondb-js/actions/workflows/ci.yml/badge.svg)
+![npm @nhrbuilds/kryptondb](https://img.shields.io/npm/v/@nhrbuilds/kryptondb)
+![npm @nhrbuilds/kryptondb-cli](https://img.shields.io/npm/v/@nhrbuilds/kryptondb-cli)
 ![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 
 **Give every test, CI job, and AI coding agent its own temporary database.**
